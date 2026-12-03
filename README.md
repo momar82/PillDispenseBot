@@ -1,46 +1,106 @@
-# PillDispenseBot
+<div align="center">
 
-Welcome to PillDispenseBot – the future of personalized medication management. This project is a testament to the power of integration between hardware and software, delivering a user-friendly, secure, and efficient way to manage your medication schedule.
+![PillDispenseBot Banner](docs/images/banner.png)
 
-## Features
+# 💊 PillDispenseBot
 
-- **Automated Medication Dispensing**: Utilizes servo motors controlled by Arduino for precise and reliable delivery of pills.
-- **RFID Security**: Ensures that only authorized users can access the medication, enhancing safety and privacy.
-- **Touchscreen Interface**: Offers an intuitive and interactive way for users to manage their medication details and schedules.
-- **Telegram Notifications**: Sends timely alerts and reminders to users for medication intake, ensuring adherence to prescriptions.
-- **USB Connectivity**: Connects Arduino with Raspberry Pi using USB, making the setup clean and modular.
-- **Python and Standard Firmata**: Leverages the versatility of Python and the convenience of Standard Firmata for seamless hardware-software communication.
+### RFID-Secured Automated Medication Dispenser with Raspberry Pi Touchscreen GUI, Arduino Servo Actuation & Telegram Alerts
 
-## Getting Started
+[![Python](https://img.shields.io/badge/Python-3.x-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![Raspberry Pi](https://img.shields.io/badge/Raspberry%20Pi-GUI%20%2B%20IoT-A22846?style=for-the-badge&logo=raspberrypi&logoColor=white)](https://www.raspberrypi.com/)
+[![Arduino](https://img.shields.io/badge/Arduino-Firmata%20Servos-00979D?style=for-the-badge&logo=arduino&logoColor=white)](https://www.arduino.cc/)
+[![Telegram](https://img.shields.io/badge/Alerts-Telegram%20Bot-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://core.telegram.org/bots)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-10B981?style=for-the-badge)](LICENSE)
 
-To get started with PillDispenseBot, clone this repository and follow the setup instructions in the documentation. Ensure you have the necessary hardware components and software dependencies installed.
+[Features](#-features) • [Architecture](#-system-architecture) • [Hardware](#-hardware-requirements) • [Setup](#-installation--configuration) • [Security Note](#-security-note) • [Author](#-author--license)
 
-## Installation
+</div>
 
-1. Set up your Raspberry Pi and connect the touchscreen.
-2. Connect the Arduino to the Raspberry Pi via USB.
-3. Install Standard Firmata on Arduino.
-4. Install the required Python libraries for RFID, Telegram Bot, and servo motor control.
-5. Configure your Telegram bot and obtain the API token.
-6. Follow the wiring diagram provided to connect the servo motors and RFID reader.
+---
 
-## Usage
+## 🎯 Features
 
-Once everything is set up, run the main script to start the PillDispenseBot. Use your RFID card to authenticate, select your medication on the touchscreen, and let the bot handle the rest. You'll receive a Telegram notification once your pills are dispensed.
+- **RFID-Authenticated Access**: Ensures only the authorized patient or caregiver can unlock and dispense scheduled doses.
+- **Automated Precision Dispensing**: Raspberry Pi commands an Arduino (running Standard Firmata) to actuate servo-driven pill compartments accurately.
+- **Touchscreen Countdown & Alarm GUI (`src/GUI_1.py`)**: Displays network IP, live medication countdown timer, and audible completion alerts.
+- **Instant Telegram Caregiver Alerts**: Sends automated notifications via the Telegram Bot API as soon as a dose is ready or dispensed.
 
-## Contributing
+---
 
-Contributions to PillDispenseBot are welcome! Please read the contributing guidelines before submitting your pull requests.
+## 🗺️ System Architecture
 
-## License
+```mermaid
+flowchart LR
+    subgraph AUTH["User Interface"]
+        RFID["🪪 RFID Card Reader"]
+        GUI["🖥️ Touchscreen GUI<br/>(Tkinter Countdown & Alarm)"]
+    end
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+    subgraph CTRL["Compute & Actuation"]
+        RPI["🍓 Raspberry Pi<br/>(Python Controller)"]
+        ARD["🔵 Arduino<br/>(Standard Firmata)"]
+        SRV["⚙️ Servo Motors<br/>(Pill Compartments)"]
+    end
 
-## Acknowledgments
+    subgraph CLOUD["Remote Caregiver"]
+        TG["✈️ Telegram Bot API<br/>Dose Ready Alerts"]
+    end
 
-- Thanks to the Raspberry Pi Foundation for the versatile hardware.
-- Gratitude to the Arduino community for the robust control solutions.
-- Appreciation for the Python Software Foundation for the powerful programming language.
+    RFID -->|"Authenticate"| RPI
+    GUI <-->|"Schedule & Timer"| RPI
+    RPI -->|"USB Serial (Firmata)"| ARD -->|"PWM Control"| SRV
+    RPI -->|"HTTPS Notification"| TG
+```
 
-PillDispenseBot is more than just a project; it's a step towards a healthier future. Join us in revolutionizing medication management!
+---
 
+## 🔧 Hardware Requirements
+
+- **Raspberry Pi** (with touchscreen display)
+- **Arduino Uno / Nano** (flashed with `StandardFirmata`)
+- **Servo Motors** (for pill compartment dispensing)
+- **RFID Reader + Tags**
+- **USB Cable & 5 V Power Supply**
+
+---
+
+## 📂 Repository Structure
+
+```text
+PillDispenseBot/
+├── docs/images/banner.png     # Project hero banner
+├── src/
+│   ├── GUI_1.py               # Main Tkinter touchscreen countdown + Telegram alert GUI
+│   ├── testMessage_1.py       # Standalone Telegram Bot notification test
+│   └── test1.py .. test4.py   # Hardware & servo integration test scripts
+└── LICENSE                    # GNU General Public License v3.0
+```
+
+---
+
+## 🚀 Installation & Configuration
+
+1. **Clone the repository** on your Raspberry Pi:
+   ```bash
+   git clone https://github.com/momar82/PillDispenseBot.git
+   cd PillDispenseBot
+   ```
+2. **Flash Arduino**: Open Arduino IDE → *File → Examples → Firmata → StandardFirmata* → Upload to your Arduino, then connect Arduino to the Raspberry Pi via USB.
+3. **Install Python dependencies**:
+   ```bash
+   pip install python-telegram-bot netifaces pyfirmata
+   ```
+4. **Configure your Telegram Bot**: Create a bot with `@BotFather`, then set your own `TOKEN` and `chat_id` in `src/GUI_1.py` (or load them from environment variables).
+5. **Run the application**:
+   ```bash
+   python3 src/GUI_1.py
+   ```
+
+> **🔒 Security Note:** Never commit your live Telegram Bot `TOKEN` or `chat_id` to a public repository. Load them via environment variables (`os.environ["TELEGRAM_BOT_TOKEN"]`) and regenerate tokens via `@BotFather` if ever exposed.
+
+---
+
+## 👤 Author & License
+
+- **Author**: **Dr. Mohammed Salameh** — GitHub [@momar82](https://github.com/momar82) · 📧 `m.omar82@gmail.com`
+- **License**: Released under the [GNU General Public License v3.0 (GPL-3.0)](LICENSE).
